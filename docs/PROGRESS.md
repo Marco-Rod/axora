@@ -2,8 +2,8 @@
 
 ## Estado global
 Fase actual: F0
-Tarea SIGUIENTE: F0-T1 (EN REVISION); después F0-T2
-Último commit validado: (ninguno)
+Tarea SIGUIENTE: F0-T2
+Último commit validado: eca3b66 (F0-T1)
 Bloqueos: ninguno
 Decisiones cerradas: D-001 (Tauri), D-002 a D-005 y D-009 (Windows primero)
 Decisiones propuestas pendientes: D-006 (en F0-T6), D-007 (en F3-T2), D-008 (en F1-T4), D-010 (medición de consumo; umbral tras F0-T2)
@@ -13,7 +13,7 @@ Estados permitidos: PENDIENTE, EN CURSO, EN REVISION, HECHA, BLOQUEADA. `EN REVI
 
 | Tarea | Estado | Commit | Notas |
 |---|---|---|---|
-| F0-T1 | EN REVISION | | Rama chore/f0-t1-repo; falta aceptación del humano |
+| F0-T1 | HECHA | eca3b66 | Aceptada por el humano el 21 dic 2026 |
 | F0-T2 | PENDIENTE | | |
 | F0-T3 | PENDIENTE | | |
 | F0-T4 | PENDIENTE | | |
@@ -66,14 +66,13 @@ Tamaño del instalador: (sin medir)
 
 ### 21 dic 2026, Claude (Opus 5.5)
 Tarea trabajada: F0-T1 Repositorio.
-Estado al terminar: EN REVISION (rama chore/f0-t1-repo, construida sobre
-docs/windows-first).
+Estado al terminar: HECHA. Aceptada por el humano el 21 dic 2026; commit
+validado eca3b66, integrado en main junto con docs/windows-first.
 Qué se hizo (archivos principales): .gitignore; .gitattributes (LF en el
 repo, scripts .sh siempre LF para Git Bash; añadido aprobado por el humano);
 estructura de carpetas de ARCHITECTURE.md con .gitkeep en src/, src-tauri/,
 docker/ y scripts/; título de PLAN.md; una fila por tarea en esta tabla.
-Qué falta exactamente: aceptación del humano; después, commit validado y
-F0-T1 a HECHA.
+Qué falta exactamente: nada de F0-T1.
 Cómo probar lo hecho: git ls-files (ver carpetas y .gitkeep); comprobar que
 D-001 figura como ACEPTADA en DECISIONS.md; git check-ignore -v target/x
 node_modules/x .env (deben salir ignorados) y Cargo.lock (no debe salir).
