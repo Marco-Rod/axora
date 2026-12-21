@@ -1,3 +1,5 @@
+# Plan
+
 Cada tarea tiene un ID. **Se ejecutan en orden.** Una tarea no empieza hasta que la anterior está en estado HECHA en `PROGRESS.md`.
 
 **Regla de aprobación:** antes de implementar, el agente presenta un plan breve con archivos previstos, enfoque, alternativas relevantes, riesgos y pruebas. El humano debe aprobarlo explícitamente. Si durante la implementación aparece una necesidad fuera del alcance aprobado, el agente se detiene y consulta.
