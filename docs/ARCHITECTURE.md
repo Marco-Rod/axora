@@ -12,6 +12,13 @@ roles/usuarios. Prioridades: estabilidad, ligereza y poco consumo de RAM.
   Tabla de resultados: TanStack Table con virtualización.
 - Pruebas: cargo test, Vitest y contenedores Docker para integración.
 
+## Plataformas (D-009, ACEPTADA)
+1. Windows 10/11 x64: plataforma principal. WebView2 (Chromium).
+2. macOS: Fase 8. WKWebView (WebKit), más estricto que Chromium.
+Todo código dependiente de la plataforma (llavero, rutas, permisos de
+archivos temporales, localización de binarios) vive en infra/ detrás de
+una función común; los servicios no distinguen plataforma.
+
 ## Fuera de alcance (por ahora)
 Otros motores (SQLite, MariaDB como objetivo propio, Oracle, etc.),
 diagramas ER, edición visual de esquemas, sincronización en la nube,
@@ -89,15 +96,16 @@ KILL QUERY desde una segunda conexión.
 | (vacío) | | | |
 
 ## Seguridad
-- Contraseñas: solo llavero del sistema (Keychain en macOS; Credential
-  Manager en Windows después). Los perfiles guardan una referencia, nunca
+- Contraseñas: solo llavero del sistema (Credential Manager en Windows;
+  Keychain en macOS en la Fase 8). Los perfiles guardan una referencia, nunca
   el secreto. Ningún comando devuelve un secreto a la UI.
 - Tauri: CSP estricta en tauri.conf.json, sin contenido remoto,
   capabilities mínimas, sin shell abierto.
 - Procesos externos (pg_dump, mysqldump, psql, mysql): argumentos como
   arreglo, nunca como string de shell, y solo binarios de una lista cerrada.
-  Contraseña por variable de entorno (PGPASSWORD) o archivo temporal con
-  permisos 600 que se borra al terminar (MySQL: --defaults-extra-file).
+  Contraseña por variable de entorno (PGPASSWORD) o archivo temporal accesible
+  solo por el usuario actual (ACL en Windows, permisos 600 en macOS) que se
+  borra al terminar (MySQL: --defaults-extra-file).
   Jamás en la línea de comandos.
 - Logs: nunca incluyen contraseñas ni contenido de filas. Truncar SQL largo.
 - Identificadores siempre por quote_identifier(). Valores siempre por
@@ -109,8 +117,13 @@ KILL QUERY desde una segunda conexión.
 ## Respaldos y restauración
 - Postgres: pg_dump (formatos custom -Fc y plain), pg_restore, psql.
 - MySQL: mysqldump (--single-transaction, --routines, --triggers), mysql.
-- Localizar binarios: ajuste manual del usuario > PATH > rutas de Homebrew
-  (/opt/homebrew/bin, /usr/local/bin, versiones keg-only de postgresql@N).
+- Localizar binarios: ajuste manual del usuario > PATH > rutas conocidas
+  de cada plataforma, buscando todas las versiones instaladas:
+  - Windows: C:\Program Files\PostgreSQL\<N>\bin y
+    C:\Program Files\MySQL\MySQL Server <N>\bin.
+  - macOS (Fase 8): /opt/homebrew/bin, /usr/local/bin y versiones keg-only
+    de postgresql@N. Las apps abiertas desde Finder no heredan el PATH de
+    la terminal, así que estas rutas son el caso principal.
 - Verificar compatibilidad de versión cliente/servidor y avisar.
 - Todo proceso: progreso por salida estándar, cancelable, con código de
   salida y stderr capturados y mostrados.
@@ -119,6 +132,7 @@ KILL QUERY desde una segunda conexión.
 ## Resultados grandes
 Paginar siempre (LIMIT/OFFSET o cursores). Tabla virtualizada en la UI.
 Nunca cargar un resultado completo en memoria sin tope configurable.
+Consumo medido desde F0-T2 contra una línea base (D-010, PROPUESTA).
 Los resultados viajan por IPC en páginas; nunca un millón de filas de golpe.
 
 ## Pruebas
@@ -129,5 +143,6 @@ Los resultados viajan por IPC en páginas; nunca un millón de filas de golpe.
 - scripts/check.sh corre: cargo fmt --check, cargo clippy -D warnings,
   cargo test, tsc --noEmit, eslint y vitest.
   scripts/check.sh --integration agrega las pruebas con Docker.
+  En Windows, check.sh se ejecuta con Git Bash y Docker Desktop usa WSL2.
   Debe pasar antes de cada commit; --integration antes de marcar HECHA
   cualquier tarea que toque bases de datos o procesos externos.

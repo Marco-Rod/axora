@@ -1,7 +1,7 @@
 # AGENTS.md: Reglas para cualquier modelo o persona que trabaje en este repo
 
 Proyecto: administrador de bases de datos de escritorio (estilo DBeaver)
-para PostgreSQL y MySQL. macOS primero, Windows después.
+para PostgreSQL y MySQL. Windows primero, macOS después (D-009).
 Stack (D-001, ACEPTADA): Tauri 2 + Rust (backend) y React + TypeScript + Vite (UI).
 Idioma de documentación: español. Idioma del código y commits: inglés.
 
